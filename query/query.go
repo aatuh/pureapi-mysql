@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/pureapi/pureapi-framework/repository/types"
+	"github.com/aatuh/pureapi-framework/db"
 )
 
 // Constants for comparison operators.
@@ -29,7 +29,7 @@ type Query struct{}
 //   - string: The query.
 //   - []any: The values.
 func (q *Query) Insert(
-	tableName string, insertedValues types.InsertedValuesFn,
+	tableName string, insertedValues db.InsertedValuesFn,
 ) (string, []any) {
 	columns, values := insertedValues()
 	columnames := getInsertQueryColumnames(columns)
@@ -59,7 +59,7 @@ func (q *Query) Insert(
 //   - string: The query.
 //   - []any: The values.
 func (q *Query) InsertMany(
-	tableName string, insertedValues []types.InsertedValuesFn,
+	tableName string, insertedValues []db.InsertedValuesFn,
 ) (string, []any) {
 	if len(insertedValues) == 0 {
 		return "", nil
@@ -102,8 +102,8 @@ func (q *Query) InsertMany(
 //   - []any: The values.
 func (q *Query) UpsertMany(
 	tableName string,
-	insertedValues []types.InsertedValuesFn,
-	updateProjections []types.Projection,
+	insertedValues []db.InsertedValuesFn,
+	updateProjections []db.Projection,
 ) (string, []any) {
 	if len(insertedValues) == 0 {
 		return "", nil
@@ -140,7 +140,7 @@ func (q *Query) UpsertMany(
 //   - string: The query.
 //   - []any: The values.
 func (q *Query) Get(
-	tableName string, opts *types.GetOptions,
+	tableName string, opts *db.GetOptions,
 ) (string, []any) {
 	whereClause, whereValues := whereClause(opts.Selectors)
 
@@ -179,7 +179,7 @@ func (q *Query) Get(
 //   - string: The query.
 //   - []any: The values.
 func (q *Query) Count(
-	tableName string, opts *types.CountOptions,
+	tableName string, opts *db.CountOptions,
 ) (string, []any) {
 	whereClause, whereValues := whereClause(opts.Selectors)
 	joinStmt := joinClause(opts.Joins)
@@ -225,8 +225,8 @@ func (q *Query) Count(
 //   - []any: The values.
 func (q *Query) UpdateQuery(
 	tableName string,
-	updates []types.Update,
-	selectors []types.Selector,
+	updates []db.Update,
+	selectors []db.Selector,
 ) (string, []any) {
 	whereColumns, whereValues := processSelectors(selectors)
 
@@ -258,8 +258,8 @@ func (q *Query) UpdateQuery(
 //   - []any: The values.
 func (q *Query) Delete(
 	tableName string,
-	selectors []types.Selector,
-	opts *types.DeleteOptions,
+	selectors []db.Selector,
+	opts *db.DeleteOptions,
 ) (string, []any) {
 	whereColumns, whereValues := processSelectors(selectors)
 
@@ -280,15 +280,15 @@ func (q *Query) Delete(
 	return builder.String(), whereValues
 }
 
-// CreateDatabaseQuery generates a SQL query for creating a types.
+// CreateDatabaseQuery generates a SQL query for creating a db.
 // If ifNotExists is true, the query will include the IF NOT EXISTS clause.
 // If charset or collate are non-empty, they are appended as options.
 //
 // Parameters:
 //   - dbName: The name of the database to create.
 //   - ifNotExists: If true, the query will include the IF NOT EXISTS clause.
-//   - charset: The character set to use for the types.
-//   - collate: The collation to use for the types.
+//   - charset: The character set to use for the db.
+//   - collate: The collation to use for the db.
 //
 // Returns:
 //   - string: The SQL query.
@@ -323,9 +323,9 @@ func (q *Query) CreateDatabaseQuery(
 func (q *Query) CreateTableQuery(
 	tableName string,
 	ifNotExists bool,
-	columns []types.ColumnDefinition,
+	columns []db.ColumnDefinition,
 	constraints []string,
-	options types.TableOptions,
+	options db.TableOptions,
 ) (string, []any, error) {
 	var builder strings.Builder
 
@@ -415,7 +415,7 @@ func (q *Query) TypeDatetime() *string {
 	return &str
 }
 
-// UseDatabaseQuery generates a SQL query to switch to a specified types.
+// UseDatabaseQuery generates a SQL query to switch to a specified db.
 //
 // Parameters:
 //   - dbName: The name of the database to switch to.
@@ -481,7 +481,7 @@ func (q *Query) AdvisoryUnlock(lockName string) (string, []any, error) {
 }
 
 // getLimitOffsetClauseFromPage returns the LIMIT and OFFSET clause for a page.
-func getLimitOffsetClauseFromPage(page *types.Page) string {
+func getLimitOffsetClauseFromPage(page *db.Page) string {
 	if page == nil {
 		return ""
 	}
@@ -493,7 +493,7 @@ func getLimitOffsetClauseFromPage(page *types.Page) string {
 }
 
 // getOrderClauseFromOrders returns an ORDER BY clause.
-func getOrderClauseFromOrders(orders []types.Order) string {
+func getOrderClauseFromOrders(orders []db.Order) string {
 	if len(orders) == 0 {
 		return ""
 	}
@@ -514,14 +514,14 @@ func getOrderClauseFromOrders(orders []types.Order) string {
 
 // columnSelectorToString returns the string representation of a column
 // selector.
-func columnSelectorToString(columnSelector types.ColumnSelector) string {
+func columnSelectorToString(columnSelector db.ColumnSelector) string {
 	return fmt.Sprintf(
 		"`%s`.`%s`", columnSelector.Table, columnSelector.Column,
 	)
 }
 
 // processSelectors processes selectors and returns conditions and values.
-func processSelectors(selectors []types.Selector) ([]string, []any) {
+func processSelectors(selectors []db.Selector) ([]string, []any) {
 	var whereColumns []string
 	var whereValues []any
 	for _, selector := range selectors {
@@ -533,7 +533,7 @@ func processSelectors(selectors []types.Selector) ([]string, []any) {
 }
 
 // projectionToString returns the string representation of a projection.
-func projectionToString(projection types.Projection) string {
+func projectionToString(projection db.Projection) string {
 	builder := strings.Builder{}
 	if projection.Table == "" {
 		builder.WriteString(fmt.Sprintf("`%s`", projection.Column))
@@ -559,7 +559,7 @@ func getInsertQueryColumnames(columns []string) string {
 }
 
 // projectionsToStrings returns the string representations of projections.
-func projectionsToStrings(projections []types.Projection) []string {
+func projectionsToStrings(projections []db.Projection) []string {
 	if len(projections) == 0 {
 		return []string{"*"}
 	}
@@ -571,7 +571,7 @@ func projectionsToStrings(projections []types.Projection) []string {
 }
 
 // joinClause returns the string representation of a join clause.
-func joinClause(joins []types.Join) string {
+func joinClause(joins []db.Join) string {
 	var joinClause string
 	for _, join := range joins {
 		if joinClause != "" {
@@ -589,7 +589,7 @@ func joinClause(joins []types.Join) string {
 }
 
 // whereClause returns the string representation of a where clause.
-func whereClause(selectors []types.Selector) (string, []any) {
+func whereClause(selectors []db.Selector) (string, []any) {
 	whereColumns, whereValues := processSelectors(selectors)
 	var whereClause string
 	if len(whereColumns) > 0 {
@@ -608,7 +608,7 @@ func getWhereClause(whereColumns []string) string {
 }
 
 // getSetClause returns the string representation of a SET clause.
-func getSetClause(updates []types.Update) (string, []any) {
+func getSetClause(updates []db.Update) (string, []any) {
 	setClauseParts := make([]string, len(updates))
 	values := make([]any, len(updates))
 	for i, update := range updates {
@@ -623,7 +623,7 @@ func getSetClause(updates []types.Update) (string, []any) {
 
 // writeDeleteOptions writes the delete options to the builder.
 func writeDeleteOptions(
-	builder *strings.Builder, opts *types.DeleteOptions,
+	builder *strings.Builder, opts *db.DeleteOptions,
 ) {
 	orderClause := getOrderClauseFromOrders(opts.Orders)
 	if orderClause != "" {
@@ -636,7 +636,7 @@ func writeDeleteOptions(
 }
 
 // processSelector processes a selector and returns a condition and values.
-func processSelector(selector types.Selector) (string, []any) {
+func processSelector(selector db.Selector) (string, []any) {
 	if selector.Predicate == in {
 		return processInSelector(selector)
 	}
@@ -644,7 +644,7 @@ func processSelector(selector types.Selector) (string, []any) {
 }
 
 // processInSelector processes an IN selector and returns conditions and values.
-func processInSelector(selector types.Selector) (string, []any) {
+func processInSelector(selector db.Selector) (string, []any) {
 	value := reflect.ValueOf(selector.Value)
 	if value.Kind() == reflect.Slice {
 		placeholders, values := createPlaceholdersAndValues(value)
@@ -665,7 +665,7 @@ func processInSelector(selector types.Selector) (string, []any) {
 
 // processDefaultSelector processes a default selector and returns conditions
 // and values.
-func processDefaultSelector(selector types.Selector) (string, []any) {
+func processDefaultSelector(selector db.Selector) (string, []any) {
 	if selector.Value == nil {
 		return processNullSelector(selector)
 	}
@@ -687,7 +687,7 @@ func processDefaultSelector(selector types.Selector) (string, []any) {
 
 // processNullSelector processes a null selector and returns conditions and
 // values.
-func processNullSelector(selector types.Selector) (string, []any) {
+func processNullSelector(selector db.Selector) (string, []any) {
 	if selector.Predicate == "=" {
 		return buildNullClause(selector, is), nil
 	}
@@ -698,7 +698,7 @@ func processNullSelector(selector types.Selector) (string, []any) {
 }
 
 // buildNullClause returns the string representation of a null clause.
-func buildNullClause(selector types.Selector, clause string) string {
+func buildNullClause(selector db.Selector, clause string) string {
 	if selector.Table == "" {
 		return fmt.Sprintf("`%s` %s %s", selector.Column, clause, null)
 	}

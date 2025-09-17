@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/aatuh/pureapi-framework/db"
 	"github.com/go-sql-driver/mysql"
-	"github.com/pureapi/pureapi-framework/dbquery"
 )
 
 // MySQLErrorCode represents a MySQL error code.
@@ -34,11 +34,11 @@ func NewErrorChecker() *ErrorChecker {
 //   - error: The checked error.
 func (c *ErrorChecker) Check(err error) error {
 	if isMySQLErrorCode(err, ErrDuplicateEntryCode) {
-		return dbquery.ErrDuplicateEntry.WithData(err)
+		return db.ErrDuplicateEntry.WithData(err)
 	} else if isMySQLErrorCode(err, ErrForeignConstraintCode) {
-		return dbquery.ErrForeignConstraint.WithData(err)
+		return db.ErrForeignConstraint.WithData(err)
 	} else if err == sql.ErrNoRows {
-		return dbquery.ErrNoRows
+		return db.ErrNoRows
 	}
 	return err
 }

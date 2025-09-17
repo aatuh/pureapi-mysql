@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pureapi/pureapi-core/database"
+	"github.com/aatuh/pureapi-core/database"
 )
 
 // Supported connection types.

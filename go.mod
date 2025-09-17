@@ -1,15 +1,16 @@
-module github.com/pureapi/pureapi-mysql
+module github.com/aatuh/pureapi-mysql
 
-go 1.24.0
+go 1.25.1
 
 require (
-	github.com/go-sql-driver/mysql v1.9.0
-	github.com/pureapi/pureapi-core v1.0.0
-	github.com/pureapi/pureapi-framework v0.0.0-00010101000000-000000000000
+	github.com/aatuh/envvar v1.0.0
+	github.com/aatuh/pureapi-core v0.0.1
+	github.com/aatuh/pureapi-framework v0.0.0-20250917174319-81d192ffd5ca
+	github.com/go-sql-driver/mysql v1.9.3
 )
 
-require filippo.io/edwards25519 v1.1.0 // indirect
-
-replace github.com/pureapi/pureapi-core => ../pureapi-core
-
-replace github.com/pureapi/pureapi-framework => ../pureapi-framework
+require (
+	filippo.io/edwards25519 v1.1.0 // indirect
+	github.com/aatuh/randutil v1.0.2 // indirect
+	github.com/aatuh/uuid v1.0.2 // indirect
+)
